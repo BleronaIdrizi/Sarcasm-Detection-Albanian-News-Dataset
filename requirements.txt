@@ -3,6 +3,7 @@ numpy
 seaborn
 matplotlib
 scikit-learn
+scipy
 spacy
 textacy
 streamlit
@@ -15,4 +16,7 @@ google-genai
 anthropic
 torch
 transformers
+accelerate>=1.1.0
 datasets
+pymupdf>=1.25
+jupyterlab

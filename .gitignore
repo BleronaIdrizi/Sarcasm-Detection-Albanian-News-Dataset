@@ -206,14 +206,49 @@ marimo/_static/
 marimo/_lsp/
 __marimo__/
 
-#Ignore vscode AI rules
-.github/instructions/codacy.instructions.md
+# ---------------------------------------------------------------------------
+# Project-specific rules
+# ---------------------------------------------------------------------------
 
-# data
+# Data, trained models and caches (large or generated; the README explains
+# how to rebuild them)
 data/
-.idea
 models/
-
-# Local cache directories
+temp/
 .sk_cache/
 notebooks/.sk_cache/
+.hf_cache/
+
+# AI agents and assistant tooling (never pushed)
+.agents/
+.claude/
+.codex/
+.cursor/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+skills-lock.json
+thesis-agent/
+ieee-agent/
+.codacy/
+.github/copilot-instructions.md
+.github/instructions/
+.github/modernize/
+
+# Local runtime, editor and OS files
+logs/
+*.pid
+.DS_Store
+.idea
+
+# Personal documents, paper tooling and archives.
+# Everything under document/ stays local except the thesis document, which is
+# tracked through Git LFS.
+document/*
+!document/Blerona Idrizi - Punim Diplome.docx
+*.zip
+related_work_papers/
+sarcasm-pipeline*.html
+scripts/status_to_icloud.sh
+scripts/create_ieee_paper.py
+scripts/add_related_work_table.py
