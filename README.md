@@ -36,11 +36,12 @@ The v1 and v2 scores are not directly comparable: the data, the labels and the b
 | `scripts/label_sarcasm_claude_subscription.py` | v2: the same prompt and schema through Claude Code headless mode (`claude -p`). |
 | `scripts/run_labeling_subscription.sh`, `scripts/labeling_status.sh` | v2: restart wrapper and status check for long labeling runs. |
 | `scripts/leaderboard.py` | Results table shown in the modeling notebooks. |
+| `data/` | The labeled sarcasm datasets and the human validation labels (see [Data](#data)), stored with Git LFS. |
 | `document/` | The thesis document (Albanian), stored with Git LFS. |
 | `requirements.txt`, `.env.example` | Python dependencies and the names of the settings the code reads. |
 | `LICENSE` | MIT License for the code. |
 
-`data/` and `models/` are created locally and are not part of the repository.
+`models/` and every other file under `data/` are created locally and are not part of the repository.
 
 ## Pipelines
 
@@ -110,11 +111,38 @@ Settings and API keys are read from a `.env` file in the repository root. Copy `
 | `ANTHROPIC_API_KEY` | v2 labeling through the API (`scripts/label_sarcasm_claude.py`); not needed for the subscription route |
 | `HF_TOKEN` | optional; `01_category_detection.ipynb` passes it to Hugging Face when it downloads XLM-RoBERTa |
 
-The thesis document is stored with [Git LFS](https://git-lfs.com/). Install Git LFS before cloning if you need the file.
+The thesis document and the data files are stored with [Git LFS](https://git-lfs.com/). Install Git LFS before cloning if you need them.
 
 ## Data
 
-No data is included in the repository.
+### Files in this repository
+
+The labeled sarcasm datasets are in `data/`:
+
+| File | Contents | Rows |
+| --- | --- | ---: |
+| `sarcasm_dataset_v2_balanced.csv` | v2 balanced set used for cross-validation, 8,320 texts per class | 16,640 |
+| `sarcasm_dataset_v2_test_natural.csv` | v2 held-out test set at the natural sarcasm rate | 27,087 |
+| `preprocessed_kosovo_news_with_is_sarcasm_v2_claude_subscription.csv` | v2: every labeled news article, with the sentences the model marked as sarcastic | 120,000 |
+| `flossk_passages_v2_labeled_claude_subscription.csv` | v2: every labeled FLOSSK passage, with its PDF file and page | 15,522 |
+| `preprocessed_kosovo_news_with_is_sarcasm.csv` | v1 (thesis) final dataset, 1,366 texts per class | 2,732 |
+
+The two v2 dataset files are built from the two labeled v2 files by `03c_merge_and_rebalance_dataset_v2.ipynb`. The `uid` column links them: `news:<article_id>` or `flossk:<passage_id>`.
+
+`data/human_validation/` holds human labels for a sample of the v2 test set. The `uid` column matches the test set.
+
+| File | Contents | Texts |
+| --- | --- | ---: |
+| `human_labels_v2.csv` | first annotator (the author); the model label was hidden until the human label was set | 200 |
+| `human_labels_v2_annotator2.csv` | second annotator (a volunteer); no model label was shown | 50 |
+| `human_labels_v2_annotator2_review.json` | second annotator, second round with the model label visible | 50 |
+| `human_labels_v2_annotator3.csv` | third volunteer, who labeled together with the first annotator with the model label visible; not an independent judgment | 50 |
+
+The second and the third annotator labeled the same 50 texts, drawn from the 200.
+
+### Sources and how to rebuild the rest
+
+The raw corpus, the preprocessed corpus and the FLOSSK PDF files are not included.
 
 | Source | Used for | How to get it |
 | --- | --- | --- |
@@ -205,7 +233,7 @@ The keyword rule gives a 0/1 score, so its AP is not comparable with the other r
 
 ## Limitations
 
-- All sarcasm labels come from language models (v1: OpenAI, v2: Claude). This repository contains no human annotation.
+- All sarcasm labels used for training and evaluation come from language models (v1: OpenAI, v2: Claude). Human labels exist only for a sample of 200 texts of the v2 test set (`data/human_validation/`); they were collected to check the model labels.
 - The v1 labels of the historical snippets are keyword heuristics, not annotations.
 - No hyperparameter search was run; every model uses library defaults or one fixed setting.
 - XLM-RoBERTa was trained on a subset with a single split, while the classical topic models use the full data with 5-fold cross-validation.
@@ -230,7 +258,14 @@ This repository accompanies the master's thesis:
 
 The code in this repository (notebooks and scripts) is released under the MIT License, see [LICENSE](LICENSE).
 
-The licence does not cover the thesis document under `document/` or third-party data: the Kosovo News Articles Dataset and the FLOSSK archive have their own terms.
+The MIT License does not cover the thesis document under `document/` or the files under `data/`.
+
+The files under `data/` contain text from two sources:
+
+- news articles from the [Kosovo News Articles Dataset](https://www.kaggle.com/datasets/gentrexha/kosovo-news-articles-dataset) by Gent Rexha (its current title on Kaggle is "Albanian News Articles Dataset"), shared on Kaggle under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/);
+- passages from the [FLOSSK digitized newspaper archive](https://books.flossk.org/gazetat/), whose website is marked [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+The selection, the preprocessing and the labels in these files are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Rights holders who want a text removed can open an issue in this repository.
 
 ## Acknowledgements
 
